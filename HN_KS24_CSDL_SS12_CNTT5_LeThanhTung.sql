@@ -87,5 +87,8 @@ call GetStudentsIT ;
 drop procedure GetStudentsIT;
  
  -- c4
- create or replace view View_StudentCountByDept as
- select d.DeptName, count(s.
+ CREATE VIEW View_StudentCountByDept AS
+SELECT d.DeptName, COUNT(s.StudentID) AS TotalStudents
+FROM Department d
+JOIN Student s ON d.DeptID = s.DeptID
+GROUP BY d.DeptName;
