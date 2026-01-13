@@ -87,8 +87,35 @@ call GetStudentsIT ;
 drop procedure GetStudentsIT;
  
  -- c4
- CREATE VIEW View_StudentCountByDept AS
-SELECT d.DeptName, COUNT(s.StudentID) AS TotalStudents
+ CREATE OR REPLACE VIEW View_StudentCountByDept AS
+SELECT d.DeptName,
+       COUNT(s.StudentID) AS TotalStudents
 FROM Department d
-JOIN Student s ON d.DeptID = s.DeptID
+LEFT JOIN Student s ON s.DeptID = d.DeptID
 GROUP BY d.DeptName;
+
+SELECT DeptName, TotalStudents
+FROM View_StudentCountByDept
+ORDER BY TotalStudents DESC
+LIMIT 1;
+
+-- c5 
+DELIMITER //
+
+CREATE PROCEDURE GetTopScoreStudent(IN p_CourseID CHAR(6))
+BEGIN
+    DECLARE max_score FLOAT;
+
+    SELECT MAX(Score) INTO max_score
+    FROM Enrollment
+    WHERE CourseID = p_CourseID;
+
+    SELECT e.StudentID,
+           e.CourseID,
+           e.Score
+    FROM Enrollment e
+    WHERE e.CourseID = p_CourseID
+      AND e.Score = max_score;
+END //
+
+DELIMITER ;
